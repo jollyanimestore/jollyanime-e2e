@@ -5,13 +5,25 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Site to test'
+        default: 'https://www.jollyanime.com'
   schedule:
-    - cron: '0 6 * * *' # daily run against production
+    - cron: '30 0 * * *' # daily, 06:00 Sri Lanka time
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      BASE_URL: ${{ inputs.base_url || 'https://www.jollyanime.com' }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SMTP_CONFIGURED: ${{ secrets.SMTP_SERVER != '' && secrets.MAIL_TO != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,10 +32,40 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
-      - uses: actions/upload-artifact@v4
+
+      - name: Run tests
+        id: tests
+        run: npx playwright test
+
+      - name: Summarize results
         if: ${{ !cancelled() }}
+        run: |
+          node scripts/summarize-results.mjs test-results/results.json test-results
+          cat test-results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          echo "subject=$(cat test-results/subject.txt)" >> "$GITHUB_OUTPUT"
+          (cd playwright-report && zip -qr ../playwright-report.zip .)
+        id: summary
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+
+      - name: Email report on failure
+        # Only for scheduled, manual and main-branch runs, so PR iterations don't spam the inbox.
+        if: ${{ failure() && steps.tests.outcome == 'failure' && github.event_name != 'pull_request' && env.SMTP_CONFIGURED == 'true' }}
+        uses: dawidd6/action-send-mail@v4
+        with:
+          server_address: ${{ secrets.SMTP_SERVER }}
+          server_port: ${{ secrets.SMTP_PORT || 465 }}
+          secure: ${{ (secrets.SMTP_PORT || '465') == '465' }}
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: ${{ steps.summary.outputs.subject }}
+          to: ${{ secrets.MAIL_TO }}
+          from: JollyAnime e2e <${{ secrets.SMTP_USERNAME }}>
+          html_body: file://test-results/summary.html
+          attachments: playwright-report.zip
