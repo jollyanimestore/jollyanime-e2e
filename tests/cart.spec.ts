@@ -8,7 +8,7 @@ test.describe('Cart & checkout @critical', () => {
     await expect(cartPage.lineItems).toHaveCount(0);
   });
 
-  test('add to cart puts the product in the cart and updates the header count', async ({
+  test('add to cart puts the product in the cart and updates the header count @mobile', async ({
     productPage,
     cartPage,
     testProduct,

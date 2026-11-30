@@ -4,41 +4,35 @@ export interface TestProduct {
   handle: string;
   title: string;
   url: string;
-  /** Price in the store currency's minor unit (cents). */
-  price: number;
 }
 
 /**
  * Finds an in-stock, single-variant product to drive cart tests.
- * The catalog changes often, so instead of hard-coding a product the suite asks the
- * storefront for one. Set TEST_PRODUCT_HANDLE to pin a specific product.
- *
- * The lookup runs inside a real browser page: Shopify's bot protection rejects
- * plain HTTP clients (including Playwright's APIRequestContext) from CI runners.
+ * The catalog changes often, so instead of hard-coding a product the suite picks the first
+ * product card on the all-products page that has a direct "Add to Cart" button (the theme
+ * only shows it for available, single-variant products). One page load, so it stays well
+ * under Shopify's bot-protection thresholds. Set TEST_PRODUCT_HANDLE to pin a product.
  */
 export async function findPurchasableProduct(page: Page): Promise<TestProduct> {
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
-  const pinned = process.env.TEST_PRODUCT_HANDLE ?? null;
-  const found = await page.evaluate(async (pinned) => {
-    const handles: string[] = pinned
-      ? [pinned]
-      : (await (await fetch('/products.json?limit=50')).json()).products.map((p: { handle: string }) => p.handle);
-    for (const handle of handles) {
-      const res = await fetch(`/products/${handle}.js`);
-      if (!res.ok) continue;
-      const p = await res.json();
-      if (p.available && p.price > 0 && p.variants.length === 1) {
-        return { handle, title: p.title as string, price: p.price as number };
-      }
-    }
-    return null;
-  }, pinned);
-  if (!found) {
-    throw new Error(
-      pinned
-        ? `TEST_PRODUCT_HANDLE "${pinned}" is not an in-stock, single-variant product`
-        : 'No in-stock, single-variant product found in the first 50 products',
-    );
+  const pinned = process.env.TEST_PRODUCT_HANDLE;
+  if (pinned) {
+    await page.goto(`/products/${pinned}`, { waitUntil: 'domcontentloaded' });
+    const title = (await page.locator('#pp-atc-btn').count())
+      ? (await page.getByRole('heading', { level: 1 }).innerText()).trim()
+      : null;
+    if (!title) throw new Error(`TEST_PRODUCT_HANDLE "${pinned}" has no Add to Cart button`);
+    return { handle: pinned, title, url: `/products/${pinned}` };
   }
-  return { ...found, url: `/products/${found.handle}` };
+
+  await page.goto('/collections/all?sort_by=best-selling', { waitUntil: 'domcontentloaded' });
+  const card = page
+    .getByTestId('product-card')
+    .or(page.locator('#sh-grid article'))
+    .filter({ has: page.getByRole('button', { name: 'Add to Cart', exact: true }) })
+    .first();
+  const link = card.getByTestId('product-card-title').or(card.locator('a.sh-card__title'));
+  const href = await link.getAttribute('href', { timeout: 15_000 });
+  const handle = href?.match(/\/products\/([^/?#]+)/)?.[1];
+  if (!handle) throw new Error('No product with a direct Add to Cart button on /collections/all');
+  return { handle, title: (await link.innerText()).trim(), url: `/products/${handle}` };
 }

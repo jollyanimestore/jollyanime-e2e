@@ -57,7 +57,7 @@ test.describe('Desktop main menu @critical', () => {
   }
 });
 
-test.describe('Mobile menu @critical', () => {
+test.describe('Mobile menu @critical @mobile', () => {
   test.skip(({ isMobile }) => !isMobile, 'Mobile navigation only');
 
   test('hamburger opens the drawer with the main links', async ({ homePage }) => {

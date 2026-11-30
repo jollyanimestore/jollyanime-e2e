@@ -27,6 +27,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop-chrome', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile-chrome', use: { ...devices['Pixel 7'] } },
+    // Mobile runs the layout-sensitive subset; the full suite on both would double the
+    // traffic and trip Shopify's bot protection.
+    { name: 'mobile-chrome', use: { ...devices['Pixel 7'] }, grep: /@smoke|@mobile/ },
   ],
 });

@@ -19,7 +19,7 @@ test.describe('Collection & product page @critical', () => {
     await expect(productPage.title).toHaveText(title);
   });
 
-  test('product page shows title, price, images and an enabled Add to Cart', async ({ productPage, testProduct }) => {
+  test('product page shows title, price, images and an enabled Add to Cart @mobile', async ({ productPage, testProduct }) => {
     const response = await productPage.open(testProduct.handle);
     expect(response?.status()).toBe(200);
     await productPage.expectLoaded();
