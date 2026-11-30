@@ -5,6 +5,7 @@ const CI = !!process.env.CI;
 
 export default defineConfig({
   testDir: './tests',
+  globalSetup: './src/global-setup.ts',
   fullyParallel: true,
   forbidOnly: CI,
   retries: CI ? 2 : 0,

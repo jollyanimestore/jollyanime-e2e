@@ -6,7 +6,9 @@ import { ProductPage } from '../pages/ProductPage';
 import { CartPage } from '../pages/CartPage';
 import { QuotePage } from '../pages/QuotePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
-import { findPurchasableProduct, type TestProduct } from '../utils/catalog';
+import { readFileSync } from 'node:fs';
+import type { TestProduct } from '../utils/catalog';
+import { TEST_PRODUCT_FILE } from '../global-setup';
 
 type PageFixtures = {
   homePage: HomePage;
@@ -19,7 +21,7 @@ type PageFixtures = {
 };
 
 type WorkerFixtures = {
-  /** An in-stock product picked once per worker, shared by the cart tests. */
+  /** An in-stock product picked once per run, shared by the cart and product tests. */
   testProduct: TestProduct;
 };
 
@@ -33,11 +35,9 @@ export const test = base.extend<PageFixtures, WorkerFixtures>({
   notFoundPage: async ({ page }, use) => use(new NotFoundPage(page)),
 
   testProduct: [
-    async ({ browser }, use, workerInfo) => {
-      const context = await browser.newContext({ baseURL: workerInfo.project.use.baseURL });
-      const product = await findPurchasableProduct(await context.newPage());
-      await context.close();
-      await use(product);
+    async ({}, use) => {
+      // Picked once per run in global-setup.ts.
+      await use(JSON.parse(readFileSync(TEST_PRODUCT_FILE, 'utf8')) as TestProduct);
     },
     { scope: 'worker' },
   ],

@@ -25,6 +25,9 @@ export async function findPurchasableProduct(page: Page): Promise<TestProduct> {
   }
 
   await page.goto('/collections/all?sort_by=best-selling', { waitUntil: 'domcontentloaded' });
+  if (await page.getByRole('heading', { name: /connection needs to be verified/i }).isVisible()) {
+    throw new Error('Blocked by Shopify bot protection while picking a test product');
+  }
   const card = page
     .getByTestId('product-card')
     .or(page.locator('#sh-grid article'))
