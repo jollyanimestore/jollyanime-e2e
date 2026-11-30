@@ -1,4 +1,5 @@
 import type { APIRequestContext } from '@playwright/test';
+import { getWithBackoff } from './http';
 
 export interface TestProduct {
   handle: string;
@@ -25,12 +26,12 @@ export async function findPurchasableProduct(request: APIRequestContext): Promis
   const pinned = process.env.TEST_PRODUCT_HANDLE;
   const handles: string[] = pinned
     ? [pinned]
-    : ((await (await request.get('/products.json?limit=100')).json()).products as { handle: string }[]).map(
+    : ((await (await getWithBackoff(request, '/products.json?limit=50')).json()).products as { handle: string }[]).map(
         (p) => p.handle,
       );
 
   for (const handle of handles) {
-    const res = await request.get(`/products/${handle}.js`);
+    const res = await getWithBackoff(request, `/products/${handle}.js`);
     if (!res.ok()) continue;
     const product = (await res.json()) as ProductJs;
     if (product.available && product.price > 0 && product.variants.length === 1) {
@@ -40,6 +41,6 @@ export async function findPurchasableProduct(request: APIRequestContext): Promis
   throw new Error(
     pinned
       ? `TEST_PRODUCT_HANDLE "${pinned}" is not an in-stock, single-variant product`
-      : 'No in-stock, single-variant product found in the first 100 products',
+      : 'No in-stock, single-variant product found in the first 50 products',
   );
 }

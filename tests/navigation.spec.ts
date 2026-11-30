@@ -63,8 +63,8 @@ test.describe('Mobile menu @critical', () => {
   test('hamburger opens the drawer with the main links', async ({ homePage }) => {
     await homePage.goto();
     await homePage.header.openMobileMenu();
-    for (const { name } of MAIN_MENU_LINKS) {
-      await expect(homePage.header.mobileDrawer.getByRole('link', { name, exact: true }).first()).toBeVisible();
+    for (const path of ['/pages/portfolio', '/pages/about', '/pages/blog-hub', '/pages/contact']) {
+      await expect(homePage.header.mobileDrawer.locator(`a[href$="${path}"]`).first()).toBeVisible();
     }
   });
 });

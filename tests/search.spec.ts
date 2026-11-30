@@ -22,7 +22,7 @@ test.describe('Search @critical', () => {
   });
 
   test('shows an empty state for a term with no matches', async ({ searchPage }) => {
-    await searchPage.goto('/search?q=zzqxwv-no-such-product');
+    await searchPage.goto('/search?q=zzqxwvjkqpt');
     await expect(searchPage.noResults).toBeVisible();
     expect(await searchPage.resultCount()).toBe(0);
   });

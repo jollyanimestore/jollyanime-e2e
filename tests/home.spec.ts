@@ -17,10 +17,11 @@ test.describe('Homepage @smoke @critical', () => {
 
   test('quote starter form sends the visitor to the quote page with their choices', async ({ page, homePage }) => {
     await homePage.goto();
-    await homePage.productTypeOption(/Custom plush/).check();
+    await homePage.productTypeOption('plush').click();
     await homePage.audienceSelect.selectOption({ label: 'For a sports team or league' });
     await homePage.quoteStarterSubmit.click();
 
-    await expect(page).toHaveURL(/\/pages\/quote\?/);
+    await expect(page).toHaveURL(/\/pages\/quote\?.*type=plush/);
+    await expect(page).toHaveURL(/segment=home-sports/);
   });
 });

@@ -1,4 +1,5 @@
 import { test, expect } from '../src/fixtures';
+import { getWithBackoff } from '../src/utils/http';
 
 // Pages customers land on from ads, search and the menu. A broken one costs leads.
 const KEY_PAGES = [
@@ -20,12 +21,13 @@ const KEY_PAGES = [
 test.describe('Key pages respond @critical', () => {
   test.skip(({ isMobile }) => isMobile, 'HTTP-only check; one browser is enough');
 
-  for (const path of KEY_PAGES) {
-    test(`${path} returns 200`, async ({ request }) => {
-      const response = await request.get(path);
-      expect(response.status(), `${path} status`).toBe(200);
-    });
-  }
+  test('every key page returns 200', async ({ request }) => {
+    // One request at a time, so the check itself doesn't trip Shopify's rate limit.
+    for (const path of KEY_PAGES) {
+      const response = await getWithBackoff(request, path);
+      expect.soft(response.status(), `${path} status`).toBe(200);
+    }
+  });
 });
 
 test.describe('Quote page @critical', () => {
