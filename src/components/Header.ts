@@ -19,13 +19,13 @@ export class Header {
     this.accountButton = byTestId(
       this.root,
       'header-account-button',
-      this.root.getByRole('button', { name: /sign in|account/i }),
+      this.root.locator('#jaUserBtn'),
     );
     this.quoteCta = byTestId(this.root, 'header-quote-cta', this.root.getByRole('link', { name: /get a free quote/i }));
     this.menuToggle = byTestId(
       this.root,
       'header-menu-toggle',
-      this.root.getByRole('button', { name: /toggle navigation menu/i }),
+      this.root.locator('#mobToggle'),
     );
     this.mobileDrawer = byTestId(page, 'mobile-drawer', page.locator('#mobDrawer'));
   }

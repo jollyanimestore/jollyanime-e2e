@@ -1,5 +1,4 @@
 import { test, expect } from '../src/fixtures';
-import { getWithBackoff } from '../src/utils/http';
 
 // Pages customers land on from ads, search and the menu. A broken one costs leads.
 const KEY_PAGES = [
@@ -21,13 +20,14 @@ const KEY_PAGES = [
 test.describe('Key pages respond @critical', () => {
   test.skip(({ isMobile }) => isMobile, 'HTTP-only check; one browser is enough');
 
-  test('every key page returns 200', async ({ request }) => {
-    // One request at a time, so the check itself doesn't trip Shopify's rate limit.
-    for (const path of KEY_PAGES) {
-      const response = await getWithBackoff(request, path);
-      expect.soft(response.status(), `${path} status`).toBe(200);
-    }
-  });
+  for (const path of KEY_PAGES) {
+    test(`${path} loads`, async ({ page }) => {
+      // A real browser visit: Shopify's bot protection answers plain HTTP clients from CI with 429.
+      const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
+      expect(response?.status(), `${path} status`).toBe(200);
+      await expect(page.getByRole('banner')).toBeVisible();
+    });
+  }
 });
 
 test.describe('Quote page @critical', () => {

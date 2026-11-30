@@ -37,11 +37,6 @@ export class CartPage extends BasePage {
     return line.getByTestId('cart-line-remove').or(line.getByRole('link', { name: 'Remove', exact: true }));
   }
 
-  /** Clears the cart through Shopify's AJAX API; much faster than clicking through the UI. */
-  async clear(): Promise<void> {
-    await this.page.request.post('/cart/clear.js');
-  }
-
   async expectLoaded(): Promise<void> {
     await super.expectLoaded();
     await expect(this.page).toHaveURL(/\/cart/);

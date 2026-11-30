@@ -17,18 +17,18 @@ export class ProductPage extends BasePage {
     this.title = byTestId(page, 'product-title', page.getByRole('heading', { level: 1 }));
     this.price = byTestId(page, 'product-price', page.locator('#pp-price'));
     this.gallery = byTestId(page, 'product-gallery', page.locator('.pp-gallery'));
-    this.quantityInput = byTestId(page, 'product-quantity-input', page.getByRole('spinbutton', { name: 'Quantity' }));
+    this.quantityInput = byTestId(page, 'product-quantity-input', page.locator('#pp-qty-input'));
     this.quantityIncrease = byTestId(
       page,
       'product-quantity-increase',
-      page.getByRole('button', { name: 'Increase', exact: true }),
+      page.locator('#pp-qty-plus'),
     );
     this.quantityDecrease = byTestId(
       page,
       'product-quantity-decrease',
-      page.getByRole('button', { name: 'Decrease', exact: true }),
+      page.locator('#pp-qty-minus'),
     );
-    this.addToCart = byTestId(page, 'product-add-to-cart', page.getByRole('button', { name: /^Add to Cart/ }));
+    this.addToCart = byTestId(page, 'product-add-to-cart', page.locator('#pp-atc-btn'));
   }
 
   async open(handle: string) {

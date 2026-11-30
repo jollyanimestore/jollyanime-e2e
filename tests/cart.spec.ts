@@ -1,10 +1,7 @@
 import { test, expect } from '../src/fixtures';
 
+// Every test gets a fresh browser context, so each starts with an empty cart.
 test.describe('Cart & checkout @critical', () => {
-  test.beforeEach(async ({ cartPage }) => {
-    await cartPage.clear();
-  });
-
   test('empty cart shows the empty state', async ({ cartPage }) => {
     await cartPage.goto();
     await expect(cartPage.emptyState).toBeVisible();

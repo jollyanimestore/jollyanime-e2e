@@ -33,10 +33,11 @@ export const test = base.extend<PageFixtures, WorkerFixtures>({
   notFoundPage: async ({ page }, use) => use(new NotFoundPage(page)),
 
   testProduct: [
-    async ({ playwright }, use, workerInfo) => {
-      const request = await playwright.request.newContext({ baseURL: workerInfo.project.use.baseURL });
-      await use(await findPurchasableProduct(request));
-      await request.dispose();
+    async ({ browser }, use, workerInfo) => {
+      const context = await browser.newContext({ baseURL: workerInfo.project.use.baseURL });
+      const product = await findPurchasableProduct(await context.newPage());
+      await context.close();
+      await use(product);
     },
     { scope: 'worker' },
   ],
