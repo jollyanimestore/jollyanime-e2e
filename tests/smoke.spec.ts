@@ -28,7 +28,10 @@ test.describe('Homepage smoke @smoke', () => {
         .first();
       await expect(menuButton).toBeVisible();
     } else {
-      const navLinks = page.locator('header nav a, nav[aria-label] a, header [role="navigation"] a');
+      // The header also holds hidden links (e.g. the mobile drawer), so only count visible ones.
+      const navLinks = page
+        .locator('header nav a, nav[aria-label] a, header [role="navigation"] a')
+        .filter({ visible: true });
       await expect(navLinks.first()).toBeVisible();
       expect(await navLinks.count()).toBeGreaterThan(1);
     }
