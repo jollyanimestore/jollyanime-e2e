@@ -25,7 +25,7 @@ test.describe('Key pages respond @critical', () => {
       // A real browser visit: Shopify's bot protection answers plain HTTP clients from CI with 429.
       const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
       expect(response?.status(), `${path} status`).toBe(200);
-      await expect(page.getByRole('banner')).toBeVisible();
+      await expect(page.getByTestId('site-header')).toBeVisible();
     });
   }
 });

@@ -13,9 +13,9 @@ test.describe('Search @critical', () => {
 
   test('opening a result shows the product page', async ({ page, searchPage, productPage }) => {
     await searchPage.goto('/search?q=naruto');
-    const firstResult = searchPage.resultCards.first();
-    const title = (await firstResult.getByRole('link').nth(1).innerText()).trim();
-    await firstResult.getByRole('link').nth(1).click();
+    const titleLink = searchPage.cardTitle(searchPage.resultCards.first());
+    const title = (await titleLink.innerText()).trim();
+    await titleLink.click();
 
     await expect(page).toHaveURL(/\/products\//);
     await expect(productPage.title).toHaveText(title);

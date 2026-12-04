@@ -11,7 +11,7 @@ test.describe('Collection & product page @critical', () => {
   test('product card opens its product page', async ({ page, collectionPage, productPage }) => {
     await collectionPage.goto();
     const card = collectionPage.productCards.first();
-    const link = collectionPage.cardTitleLink(card);
+    const link = collectionPage.cardTitle(card);
     const title = (await link.innerText()).trim();
     await link.click();
 

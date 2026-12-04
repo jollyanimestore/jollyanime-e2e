@@ -9,6 +9,7 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { readFileSync } from 'node:fs';
 import type { TestProduct } from '../utils/catalog';
 import { TEST_PRODUCT_FILE } from '../global-setup';
+import { handleBotChallenge } from '../utils/bot-protection';
 
 type PageFixtures = {
   homePage: HomePage;
@@ -26,6 +27,11 @@ type WorkerFixtures = {
 };
 
 export const test = base.extend<PageFixtures, WorkerFixtures>({
+  page: async ({ page }, use) => {
+    await handleBotChallenge(page);
+    await use(page);
+  },
+
   homePage: async ({ page }, use) => use(new HomePage(page)),
   searchPage: async ({ page }, use) => use(new SearchPage(page)),
   collectionPage: async ({ page }, use) => use(new CollectionPage(page)),
