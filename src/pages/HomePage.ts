@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
-import { byTestId } from '../utils/locators';
+
+export type ProductType = 'mascot' | 'plush' | 'other';
 
 export class HomePage extends BasePage {
   readonly path = '/';
@@ -11,26 +12,15 @@ export class HomePage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.heroHeading = page.getByRole('heading', { level: 1 });
-    this.quoteStarter = byTestId(page, 'home-quote-starter', page.locator('form').filter({
-      has: page.getByRole('group', { name: 'What do you need?' }),
-    }));
-    this.quoteStarterSubmit = byTestId(
-      page,
-      'home-quote-submit',
-      this.quoteStarter.getByRole('button', { name: 'Get my free quote' }),
-    );
-    this.audienceSelect = byTestId(page, 'home-quote-segment', page.getByRole('combobox', { name: 'Who is it for?' }));
+    this.heroHeading = page.getByRole('main').getByRole('heading', { level: 1 });
+    this.quoteStarter = page.getByTestId('home-quote-starter');
+    this.quoteStarterSubmit = page.getByTestId('home-quote-submit');
+    this.audienceSelect = page.getByTestId('home-quote-segment');
   }
 
-  /** The clickable card for a product type. The radio input itself is visually hidden. */
-  productTypeOption(type: 'mascot' | 'plush' | 'other'): Locator {
-    const labels = { mascot: 'Mascot costume', plush: 'Custom plush', other: 'Other custom merch' };
-    return byTestId(
-      this.page,
-      `home-quote-type-${type}`,
-      this.quoteStarter.locator('label').filter({ has: this.page.getByRole('radio', { name: labels[type] }) }),
-    );
+  /** The clickable card for a product type (the radio input itself is visually hidden). */
+  productTypeOption(type: ProductType): Locator {
+    return this.page.getByTestId(`home-quote-type-${type}`);
   }
 
   async expectLoaded(): Promise<void> {

@@ -1,9 +1,9 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
-import { byTestId } from '../utils/locators';
 
 export class CartPage extends BasePage {
   readonly path = '/cart';
+  readonly items: Locator;
   readonly lineItems: Locator;
   readonly checkout: Locator;
   readonly total: Locator;
@@ -11,10 +11,11 @@ export class CartPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.lineItems = page.getByTestId('cart-line-item').or(page.locator('.cart-items-card .cart-item'));
-    this.checkout = byTestId(page, 'cart-checkout', page.getByRole('link', { name: /proceed to checkout/i }));
-    this.total = byTestId(page, 'cart-total', page.locator('.cart-summary__total'));
-    this.emptyState = byTestId(page, 'cart-empty', page.getByRole('heading', { name: /your cart is empty/i }));
+    this.items = page.getByTestId('cart-items');
+    this.lineItems = this.items.getByTestId('cart-line-item');
+    this.checkout = page.getByTestId('cart-checkout');
+    this.total = page.getByTestId('cart-total');
+    this.emptyState = page.getByTestId('cart-empty');
   }
 
   lineItem(productTitle: string): Locator {
@@ -22,19 +23,23 @@ export class CartPage extends BasePage {
   }
 
   quantityOf(line: Locator): Locator {
-    return line.getByTestId('cart-line-quantity').or(line.locator('.cart-qty__val'));
+    return line.getByTestId('cart-line-quantity');
+  }
+
+  priceOf(line: Locator): Locator {
+    return line.getByTestId('cart-line-price');
   }
 
   increase(line: Locator): Locator {
-    return line.getByTestId('cart-line-increase').or(line.getByRole('link', { name: 'Increase quantity' }));
+    return line.getByTestId('cart-line-increase');
   }
 
   decrease(line: Locator): Locator {
-    return line.getByTestId('cart-line-decrease').or(line.getByRole('link', { name: 'Decrease quantity' }));
+    return line.getByTestId('cart-line-decrease');
   }
 
   remove(line: Locator): Locator {
-    return line.getByTestId('cart-line-remove').or(line.getByRole('link', { name: 'Remove', exact: true }));
+    return line.getByTestId('cart-line-remove');
   }
 
   async expectLoaded(): Promise<void> {
