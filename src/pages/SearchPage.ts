@@ -1,9 +1,9 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
-import { byTestId } from '../utils/locators';
 
 export class SearchPage extends BasePage {
   readonly path = '/search';
+  readonly form: Locator;
   readonly input: Locator;
   readonly submit: Locator;
   readonly resultsCount: Locator;
@@ -13,12 +13,17 @@ export class SearchPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.input = byTestId(page, 'search-input', page.getByRole('searchbox', { name: 'Search products' }));
-    this.submit = byTestId(page, 'search-submit', page.getByRole('button', { name: 'Search', exact: true }));
-    this.resultsCount = byTestId(page, 'search-results-count', page.getByText(/^\d+ results?$/));
-    this.results = byTestId(page, 'search-results', page.getByRole('main').getByRole('list').first());
-    this.resultCards = this.results.getByTestId('product-card').or(this.results.getByRole('listitem'));
-    this.noResults = byTestId(page, 'search-no-results', page.getByText('No results found.'));
+    this.form = page.getByTestId('search-form');
+    this.input = page.getByTestId('search-input');
+    this.submit = page.getByTestId('search-submit');
+    this.resultsCount = page.getByTestId('search-results-count');
+    this.results = page.getByTestId('search-results');
+    this.resultCards = this.results.getByTestId('product-card');
+    this.noResults = page.getByTestId('search-no-results');
+  }
+
+  cardTitle(card: Locator): Locator {
+    return card.getByTestId('product-card-title');
   }
 
   async search(term: string): Promise<void> {

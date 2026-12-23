@@ -8,7 +8,7 @@ export const TEST_PRODUCT_FILE = '.cache/test-product.json';
 /** Picks the cart test product once per run and shares it with every worker and project. */
 export default async function globalSetup(config: FullConfig): Promise<void> {
   const baseURL = config.projects[0].use.baseURL;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: 'chromium' });
   try {
     const page = await browser.newPage({ baseURL });
     let lastError: unknown;

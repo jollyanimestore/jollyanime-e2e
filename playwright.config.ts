@@ -10,7 +10,7 @@ export default defineConfig({
   forbidOnly: CI,
   retries: CI ? 2 : 0,
   // Keep this low: the live store rate-limits (HTTP 429) bursts from one IP.
-  workers: 2,
+  workers: 1,
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: [
@@ -22,6 +22,9 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     testIdAttribute: 'data-testid',
+    // Full Chromium in new headless mode rather than the stripped headless shell: Shopify's
+    // bot protection challenges the headless shell far more often.
+    channel: 'chromium',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

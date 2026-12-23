@@ -27,14 +27,13 @@ npm run report                 # open the last HTML report
 
 ## What's covered
 
-| Spec | Critical flow |
+Only the paths that cost sales or leads when they break:
+
+| Spec | Critical path |
 |---|---|
-| `home.spec.ts` | Homepage loads, no JS errors, quote starter form hands off to `/pages/quote` |
-| `navigation.spec.ts` | Header (logo, cart, account, quote CTA), every main-menu link and dropdown, mobile drawer |
-| `search.spec.ts` | Search returns results, result opens product, empty state |
-| `catalog.spec.ts` | Collection grid, card → product page, product title/price/images/Add to Cart, quantity stepper |
-| `cart.spec.ts` | Empty cart, add to cart + header count, increase/decrease/remove, checkout hand-off (stops before payment) |
-| `pages.spec.ts` | Key landing pages load with 200, quote form ready, 404 page |
+| `home.spec.ts` | Homepage loads with header, hero "get a quote" button opens a ready quote form, mobile menu opens |
+| `search.spec.ts` | Search finds products and a result opens its product page |
+| `cart.spec.ts` | Product page (title, price, images, Add to Cart), add to cart, change quantity, remove, checkout hand-off (stops before payment) |
 | `security.spec.ts` | No GitHub token exposed in page source |
 
 Tags: `@smoke` (fast sanity), `@critical` (everything here), `@mobile` (also runs on the mobile project).
@@ -53,9 +52,9 @@ tests/          Specs. They talk to page objects, never to raw selectors.
 
 ### Locator strategy
 
-Locators use **`data-testid` IDs** added to the theme for testing (see the theme repo's `add-e2e-test-ids` PR). They don't change when copy, styling or translations change.
+Every element the tests touch is found by a **`data-testid`** that lives in the theme (`jollyanimestore/JollyAnime`), e.g. `product-add-to-cart`, `cart-line-remove`, `search-results`. They don't change when copy, styling or translations change, so redesigns don't break the suite. Page objects are the only place test IDs appear.
 
-Each page object uses `byTestId(page, 'product-add-to-cart', fallback)`, where the fallback is the theme's existing element ID (`#pp-atc-btn`) or accessible role. Once the theme's test IDs are live the fallback is unused. If you rename a test ID in the theme, update the page object in the same change.
+If you rename or remove a `data-testid` in the theme, update the matching page object in the same change. To add coverage for a new element, add a `data-testid` to the theme first.
 
 ## CI, reports and failure email
 
@@ -79,4 +78,4 @@ Without them the email step is skipped and everything else still runs.
 
 ### Shopify bot protection
 
-Shopify sometimes challenges CI traffic with a "Your connection needs to be verified" page. The suite keeps traffic low (2 workers, one product lookup per run, a smaller mobile subset) and reports a challenge as `Blocked by Shopify bot protection`, so you can tell it apart from a real site bug.
+Shopify (via Cloudflare) sometimes challenges CI traffic with a "Your connection needs to be verified" page. The suite keeps traffic low (1 worker, full Chromium instead of the headless shell, one product lookup per run, a smaller mobile subset), waits for the challenge to clear on its own, and if it doesn't, reports `Blocked by Shopify bot protection` so you can tell it apart from a real site bug.
