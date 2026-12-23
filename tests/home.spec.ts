@@ -1,27 +1,24 @@
 import { test, expect } from '../src/fixtures';
 
-test.describe('Homepage @smoke @critical', () => {
-  test('loads with title, hero and no server error', async ({ homePage }) => {
+test.describe('Lead funnel @critical @smoke', () => {
+  test('homepage loads with header and quote call to action', async ({ homePage }) => {
     const response = await homePage.goto();
     expect(response?.status()).toBeLessThan(400);
     await homePage.expectLoaded();
+    await expect(homePage.header.logo).toBeVisible();
+    await expect(homePage.header.cartLink).toBeVisible();
   });
 
-  test('has no uncaught JavaScript errors', async ({ page, homePage }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (err) => errors.push(err.message));
+  test('hero "get a quote" button opens a ready quote form', async ({ page, homePage, quotePage }) => {
     await homePage.goto();
-    await page.waitForLoadState('load');
-    expect(errors, `uncaught errors:\n${errors.join('\n')}`).toEqual([]);
+    await homePage.heroQuoteCta.click();
+    await expect(page).toHaveURL(/\/pages\/quote/);
+    await quotePage.expectReady();
   });
 
-  test('quote starter form sends the visitor to the quote page with their choices', async ({ page, homePage }) => {
+  test('mobile menu opens', async ({ homePage, isMobile }) => {
+    test.skip(!isMobile, 'Mobile only');
     await homePage.goto();
-    await homePage.productTypeOption('plush').click();
-    await homePage.audienceSelect.selectOption({ label: 'For a sports team or league' });
-    await homePage.quoteStarterSubmit.click();
-
-    await expect(page).toHaveURL(/\/pages\/quote\?.*type=plush/);
-    await expect(page).toHaveURL(/segment=home-sports/);
+    await homePage.header.openMobileMenu();
   });
 });

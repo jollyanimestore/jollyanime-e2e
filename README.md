@@ -27,14 +27,13 @@ npm run report                 # open the last HTML report
 
 ## What's covered
 
-| Spec | Critical flow |
+Only the paths that cost sales or leads when they break:
+
+| Spec | Critical path |
 |---|---|
-| `home.spec.ts` | Homepage loads, no JS errors, quote starter form hands off to `/pages/quote` |
-| `navigation.spec.ts` | Header (logo, cart, account, quote CTA), every main-menu link and dropdown, mobile drawer |
-| `search.spec.ts` | Search returns results, result opens product, empty state |
-| `catalog.spec.ts` | Collection grid, card → product page, product title/price/images/Add to Cart, quantity stepper |
-| `cart.spec.ts` | Empty cart, add to cart + header count, increase/decrease/remove, checkout hand-off (stops before payment) |
-| `pages.spec.ts` | Key landing pages load with 200, quote form ready, 404 page |
+| `home.spec.ts` | Homepage loads with header, hero "get a quote" button opens a ready quote form, mobile menu opens |
+| `search.spec.ts` | Search finds products and a result opens its product page |
+| `cart.spec.ts` | Product page (title, price, images, Add to Cart), add to cart, change quantity, remove, checkout hand-off (stops before payment) |
 | `security.spec.ts` | No GitHub token exposed in page source |
 
 Tags: `@smoke` (fast sanity), `@critical` (everything here), `@mobile` (also runs on the mobile project).
