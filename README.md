@@ -78,4 +78,4 @@ Without them the email step is skipped and everything else still runs.
 
 ### Shopify bot protection
 
-Shopify (via Cloudflare) sometimes challenges CI traffic with a "Your connection needs to be verified" page. The suite keeps traffic low (2 workers, one product lookup per run, a smaller mobile subset), waits for the challenge to clear on its own, and if it doesn't, reports `Blocked by Shopify bot protection` so you can tell it apart from a real site bug.
+Shopify (via Cloudflare) sometimes challenges CI traffic with a "Your connection needs to be verified" page. The suite keeps traffic low (1 worker, full Chromium instead of the headless shell, one product lookup per run, a smaller mobile subset), waits for the challenge to clear on its own, and if it doesn't, reports `Blocked by Shopify bot protection` so you can tell it apart from a real site bug.
